@@ -1,0 +1,82 @@
+{% extends 'layout.html' %}
+{% block content %}
+<div class="mb-4">
+  <h1><i class="fas fa-list"></i> Recent Expenses</h1>
+</div>
+
+<div class="row mb-4">
+  <div class="col-md-6">
+    <div class="card">
+      <div class="card-body text-center">
+        <i class="fas fa-receipt fa-2x" style="color: #667eea;"></i>
+        <h5 class="card-title mt-3">Total Expenses</h5>
+        <p class="card-text" style="font-size: 1.5rem; font-weight: bold; color: #667eea;">
+          ${{ '%.2f'|format(total_amount|default(0)) }}
+        </p>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card">
+      <div class="card-body text-center">
+        <i class="fas fa-hashtag fa-2x" style="color: #764ba2;"></i>
+        <h5 class="card-title mt-3">Total Records</h5>
+        <p class="card-text" style="font-size: 1.5rem; font-weight: bold; color: #764ba2;">
+          {{ expenses|length }}
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="table-responsive">
+  <table class="table table-hover">
+    <thead>
+      <tr>
+        <th><i class="fas fa-calendar"></i> Date</th>
+        <th><i class="fas fa-dollar-sign"></i> Amount</th>
+        <th><i class="fas fa-tag"></i> Category</th>
+        <th><i class="fas fa-info-circle"></i> Description</th>
+        <th><i class="fas fa-credit-card"></i> Payment</th>
+        <th><i class="fas fa-bookmark"></i> Tags</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for e in expenses %}
+      <tr>
+        <td><small>{{ e.date }}</small></td>
+        <td><span class="amount-badge">${{ '%.2f'|format(e.amount) }}</span></td>
+        <td>
+          <span class="category-badge category-{{ e.category.lower()|replace(' ', '-') }}">
+            {{ e.category }}
+          </span>
+        </td>
+        <td><small>{{ e.description[:50] }}</small></td>
+        <td><small>{{ e.payment_method }}</small></td>
+        <td>
+          {% if e.tags %}
+            <small><span class="expense-badge">{{ e.tags }}</span></small>
+          {% endif %}
+        </td>
+      </tr>
+      {% else %}
+      <tr>
+        <td colspan="6" class="text-center py-4">
+          <i class="fas fa-inbox fa-2x text-muted mb-3"></i>
+          <p class="text-muted">No expenses yet. <a href="{{ url_for('add') }}">Add one now!</a></p>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="mt-4">
+  <a href="{{ url_for('add') }}" class="btn btn-primary btn-lg me-2">
+    <i class="fas fa-plus"></i> Add New Expense
+  </a>
+  <a href="{{ url_for('summary') }}" class="btn btn-success btn-lg">
+    <i class="fas fa-chart-pie"></i> View Summary
+  </a>
+</div>
+{% endblock %}
